@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title data-i18n="adminTitle">لوحة التحكم — إدارة المتجر</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+/* ============================================================
+   تنسيقات لوحة التحكم — مضمّنة بالكامل داخل هذا الملف
+   (تعمل بدون أي ملف تنسيقات خارجي)
+   ============================================================ */
+/* ===== لوحة التحكم ===== */
+:root {
+    --bg: #f2f1ee;
+    --surface: #ffffff;
+    --ink: #16151a;
+    --muted: #6e6b66;
+    --line: #e6e3de;
+    --accent: #e85d2c;
+    --accent-dark: #c94a1d;
+    --danger: #d64545;
+    --ok: #1f9d55;
+    --radius: 16px;
+    --shadow: 0 12px 34px rgba(0, 0, 0, .09);
+    --font: 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.7; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+
+/* ===== الأزرار ===== */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 24px;
+    border-radius: 50px;
+    font-weight: 700; font-size: .93rem;
+    transition: .25s;
+}
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+.btn.ghost { border: 1.5px solid var(--line); background: var(--surface); }
+.btn.ghost:hover { border-color: var(--ink); }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.danger:hover { filter: brightness(.92); }
+.btn.block { width: 100%; }
+
+/* ===== إشعار انقطاع الإنترنت (يظهر فقط عند عدم الاتصال) ===== */
+.offline-bar {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    background: #c62828;
+    color: #fff;
+    text-align: center;
+    padding: 10px 16px;
+    font-size: .93rem;
+    font-weight: 700;
+    line-height: 1.6;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    animation: offIn .3s ease;
+}
+@keyframes offIn { from { opacity: 0; transform: translateY(-100%); } }
+.offline-ic { margin-inline-end: 6px; }
+/* تعويض ارتفاع الإشعار فوق رأس اللوحة الثابت عند انقطاع الاتصال */
+body.offline .p-head { top: var(--offline-h, 46px); }
+
+/* ===== زر اللغة (العربية / الفرنسية / الإنجليزية) ===== */
+.lang-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 38px;
+    padding-inline: 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 50px;
+    background: var(--surface);
+    font-weight: 700; font-size: .85rem;
+    transition: .25s;
+}
+.lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+.login-lang { display: flex; width: fit-content; margin: 0 auto 12px; }
+
+/* ===== تسجيل الدخول ===== */
+.login-wrap {
+    min-height: 100vh;
+    display: grid; place-items: center;
+    padding: 24px;
+    background:
+        linear-gradient(rgba(20, 20, 20, .72), rgba(20, 20, 20, .72)),
+        url('https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=80') center/cover fixed;
+}
+.login-card {
+    background: var(--surface);
+    width: min(400px, 100%);
+    padding: 36px 30px 30px;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    animation: pop .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes pop { from { opacity: 0; transform: scale(.9) translateY(14px); } }
+.login-ic { font-size: 2.4rem; display: block; text-align: center; margin-bottom: 8px; }
+.login-card h1 { font-size: 1.45rem; font-weight: 800; text-align: center; }
+.login-sub { text-align: center; color: var(--muted); font-size: .9rem; margin: 6px 0 22px; }
+.login-card label { display: block; font-weight: 700; font-size: .9rem; margin: 14px 0 6px; }
+.login-card input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: .97rem;
+    outline: none;
+    transition: border-color .25s;
+    background: #fbfaf8;
+}
+.login-card input:focus { border-color: var(--accent); background: #fff; }
+.login-err { color: var(--danger); font-size: .87rem; margin-top: 12px; text-align: center; font-weight: 600; }
+.login-card .btn { margin-top: 20px; }
+.login-hint { text-align: center; font-size: .8rem; color: var(--muted); margin-top: 14px; }
+
+/* ===== رأس اللوحة ===== */
+.p-head {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 14px max(4%, 18px);
+}
+.p-brand { font-size: 1.15rem; font-weight: 800; }
+.p-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.p-body { max-width: 1100px; margin-inline: auto; padding: 28px 4% 50px; }
+
+/* ===== الإحصائيات ===== */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+.stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+}
+.stat-num { display: block; font-size: 1.5rem; font-weight: 800; color: var(--accent); overflow: hidden; text-overflow: ellipsis; }
+.stat-lab { font-size: .85rem; color: var(--muted); }
+
+/* ===== البطاقات ===== */
+.a-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.a-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .04);
+}
+.a-card.span-all { grid-column: 1 / -1; }
+.a-card h2 { font-size: 1.12rem; font-weight: 800; margin-bottom: 18px; }
+
+/* ===== النماذج ===== */
+.form label { display: block; font-weight: 700; font-size: .9rem; margin: 14px 0 6px; }
+.form input, .form textarea {
+    width: 100%;
+    padding: 11px 15px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: .95rem;
+    outline: none;
+    background: #fbfaf8;
+    transition: border-color .25s;
+    resize: vertical;
+}
+.form input:focus, .form textarea:focus { border-color: var(--accent); background: #fff; }
+.form .btn { margin-top: 18px; }
+.note { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+.row-btns { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+.img-field { border-bottom: 1px dashed var(--line); padding-bottom: 14px; margin-bottom: 6px; }
+.file-btn {
+    display: inline-block;
+    background: var(--ink); color: #fff;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-weight: 700; font-size: .88rem;
+    cursor: pointer;
+    transition: .25s;
+}
+.file-btn:hover { background: var(--accent); }
+.preview {
+    width: 130px; height: 130px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    margin-top: 12px;
+}
+
+/* ===== قائمة المنتجات ===== */
+.prod-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.p-item {
+    display: flex; gap: 13px; align-items: center;
+    background: #fbfaf8;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    animation: fadeUp .35s ease both;
+}
+/* رقم ترتيب العنصر داخل القائمة (من الأعلى إلى الأسفل) */
+.p-idx {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    display: grid; place-items: center;
+    background: var(--ink); color: #fff;
+    border-radius: 50%;
+    font-size: .76rem; font-weight: 800;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } }
+
+/* ===== نظام المقاسات: اختيار مقاسات المنتج + محرّر مقاسات كل قائمة ===== */
+.form select {
+    width: 100%;
+    padding: 11px 15px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: .95rem;
+    outline: none;
+    background: #fbfaf8;
+    transition: border-color .25s;
+}
+.form select:focus { border-color: var(--accent); background: #fff; }
+.f-label { display: block; font-weight: 700; font-size: .9rem; margin: 14px 0 6px; }
+
+/* مربعات تحديد المقاسات المتوفرة في المحل (المُلغاة = نافدة) */
+.size-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.form .size-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 8px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 50px;
+    background: #fbfaf8;
+    font-weight: 700;
+    font-size: .88rem;
+    cursor: pointer;
+    transition: .2s;
+    user-select: none;
+}
+.form .size-check:has(input:checked) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.form .size-check input { width: auto; padding: 0; accent-color: #fff; cursor: pointer; }
+.form .size-check:hover { border-color: var(--accent); }
+.size-hint { font-size: .78rem; color: var(--muted); margin-top: 8px; }
+
+/* محرّر مقاسات كل قائمة (إضافة/حذف مقاس مستقل لكل قائمة) */
+.size-sets { display: flex; flex-direction: column; gap: 16px; }
+.size-set {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    background: #fbfaf8;
+}
+.ss-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ss-head h3 { font-size: .97rem; font-weight: 800; }
+.ss-count {
+    background: var(--ink); color: #fff;
+    min-width: 24px; height: 24px; padding: 0 8px;
+    border-radius: 50px; font-size: .76rem; font-weight: 800;
+    display: grid; place-items: center;
+}
+.ss-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ss-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    border-radius: 50px;
+    padding: 6px 8px 6px 14px;
+    font-weight: 800;
+    font-size: .87rem;
+    animation: fadeUp .3s ease both;
+}
+.ss-chip button {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 800;
+    display: grid; place-items: center;
+    transition: .2s;
+}
+.ss-chip button:hover { background: var(--ink); }
+.ss-none { font-size: .83rem; color: var(--muted); font-style: italic; }
+.ss-add { display: flex; gap: 8px; }
+.ss-add input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 13px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: .9rem;
+    outline: none;
+    background: #fff;
+    text-align: center;
+}
+.ss-add input:focus { border-color: var(--accent); }
+.ss-add .btn { margin-top: 0; padding: 9px 16px; white-space: nowrap; }
+
+/* ===== القائمة المنتجات مقسّمة إلى 3 قوائم مستقلة ===== */
+.prod-list { display: flex; flex-direction: column; gap: 10px; }
+.p-group {
+    border: 1px dashed var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    background: #fff;
+    animation: fadeUp .35s ease both;
+}
+.p-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.p-group-head h3 { font-size: 1rem; font-weight: 800; position: relative; padding-inline-start: 13px; }
+.p-group-head h3::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px; height: 72%;
+    background: var(--accent);
+    border-radius: 4px;
+}
+.p-group-count {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 2px 13px;
+    border-radius: 50px;
+    font-size: .8rem;
+    font-weight: 700;
+}
+.p-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.p-group-empty { grid-column: 1 / -1; font-size: .86rem; color: var(--muted); text-align: center; padding: 16px 0; }
+.p-thumb {
+    width: 64px; height: 80px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: var(--line);
+    flex-shrink: 0;
+}
+.p-info { flex: 1; min-width: 0; }
+.p-name { font-weight: 700; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-desc { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-price { font-weight: 800; color: var(--accent); font-size: .95rem; }
+.p-btns { display: flex; flex-direction: column; gap: 7px; }
+.mini {
+    padding: 6px 13px;
+    border-radius: 50px;
+    font-size: .8rem;
+    font-weight: 700;
+    transition: .25s;
+    white-space: nowrap;
+}
+.mini.edit { background: #eaf3ff; color: #1c64d1; }
+.mini.edit:hover { background: #1c64d1; color: #fff; }
+.mini.del { background: #fdecec; color: var(--danger); }
+.mini.del:hover { background: var(--danger); color: #fff; }
+.empty-list { grid-column: 1/-1; text-align: center; color: var(--muted); padding: 34px 0; }
+
+.panel-note { text-align: center; font-size: .83rem; color: var(--muted); margin-top: 26px; }
+
+/* ===== طلبات الدفع عبر بريديموب ===== */
+.orders-alert {
+    background: #fff8e6;
+    color: #92600a;
+    border: 1px solid #f2e2b0;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: .88rem;
+    font-weight: 700;
+    margin: 12px 0 16px;
+}
+.orders-list { display: grid; gap: 16px; }
+.order-card {
+    background: #fbfaf8;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+}
+.o-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.o-st {
+    display: inline-block; padding: 5px 14px;
+    border-radius: 50px; font-size: .82rem; font-weight: 800;
+}
+.st-pending { background: #fff3d6; color: #92600a; }
+.st-ok { background: #e2f7e9; color: #12752f; }
+.st-no { background: #fdecec; color: var(--danger); }
+.o-date { font-size: .8rem; color: var(--muted); }
+.o-grid { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+.o-info p { font-size: .9rem; margin: 5px 0; }
+.o-info span { word-break: break-all; }
+.o-proof .o-thumb {
+    width: 130px; height: 130px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid var(--line);
+    cursor: zoom-in;
+    background: #fff;
+}
+.o-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.btn-mini {
+    padding: 8px 15px;
+    border: none; border-radius: 50px;
+    font-family: inherit; font-size: .84rem; font-weight: 700;
+    cursor: pointer; transition: .25s;
+}
+.btn-mini.ok { background: #e2f7e9; color: #12752f; }
+.btn-mini.ok:hover { background: #12752f; color: #fff; }
+.btn-mini.no { background: #fdecec; color: var(--danger); }
+.btn-mini.no:hover { background: var(--danger); color: #fff; }
+.btn-mini.warn { background: #fff3d6; color: #92600a; }
+.btn-mini.warn:hover { background: #92600a; color: #fff; }
+.btn-mini.del { background: #eee; color: #666; }
+.btn-mini.del:hover { background: #666; color: #fff; }
+.o-warn {
+    font-size: .8rem; color: var(--muted);
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed var(--line);
+}
+
+/* ===== عارض صورة الإثبات (تكبير) ===== */
+.lightbox {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, .85);
+    display: grid; place-items: center;
+    z-index: 500;
+    padding: 24px;
+    cursor: zoom-out;
+}
+.lightbox img {
+    max-width: min(92vw, 900px);
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+
+/* ===== إشعار ===== */
+.toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translate(-50%, 90px);
+    background: var(--ink); color: #fff;
+    padding: 13px 28px;
+    border-radius: 50px;
+    font-weight: 600; font-size: .92rem;
+    opacity: 0;
+    z-index: 400;
+    transition: .35s;
+    box-shadow: var(--shadow);
+    max-width: 90vw;
+    text-align: center;
+    pointer-events: none;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* ===== ترتيب القوائم — كل قائمة مستقلة وعناصرها من الأعلى إلى الأسفل ===== */
+.stats,
+.a-grid,
+.prod-list,
+.orders-list { grid-auto-flow: row; align-content: start; }
+
+/* ===== التجاوب ===== */
+@media (max-width: 860px) {
+    .a-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats .stat:last-child { grid-column: 1 / -1; }
+    .o-grid { grid-template-columns: 1fr; }
+    .o-proof .o-thumb { width: 100%; height: 200px; }
+}
+@media (max-width: 520px) {
+    .stats { grid-template-columns: 1fr; }
+    .stats .stat:last-child { grid-column: auto; }
+    .p-actions { width: 100%; }
+    .p-actions .btn { flex: 1; }
+}
+</style>
+</head>
+<body>
+
+    <!-- إشعار انقطاع الإنترنت (يظهر فقط عند عدم الاتصال) -->
+    <div class="offline-bar" id="offlineBar" role="alert" hidden>
+        <span class="offline-ic" aria-hidden="true">📡</span>
+        <span data-i18n="offlineMsg">أنت غير متصل بالإنترنت، اتصل بالإنترنت وجرب المحاولة مرة أخرى</span>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div class="login-wrap" id="loginScreen">
+        <form class="login-card" id="loginForm" novalidate>
+            <button type="button" class="lang-btn login-lang" id="langBtnLogin" data-i18n-title="langTitle" title="تبديل اللغة">
+                <span aria-hidden="true">🌐</span> <span class="lang-label">AR</span>
+            </button>
+            <span class="login-ic">🔐</span>
+            <h1 data-i18n="loginTitle">لوحة التحكم</h1>
+            <p class="login-sub" data-i18n="loginSub">سجّل الدخول لإدارة منتجاتك وإعدادات متجرك</p>
+
+            <label for="username" data-i18n="loginUser">البريد الإلكتروني</label>
+            <input type="email" id="username" autocomplete="email" placeholder="Email" required>
+
+            <label for="password" data-i18n="loginPass">كلمة المرور</label>
+            <input type="password" id="password" autocomplete="current-password" placeholder="Password" required>
+
+            <p class="login-err" id="loginErr" hidden data-i18n="loginErr">البريد الإلكتروني أو كلمة المرور غير صحيحة</p>
+
+            <button type="submit" class="btn primary block" data-i18n="loginBtn">تسجيل الدخول</button>
+            <p class="login-hint" id="loginHint"></p>
+        </form>
+    </div>
+
+    <!-- لوحة الإدارة -->
+    <div class="panel" id="adminPanel" hidden>
+        <header class="p-head">
+            <div class="p-brand">🛍️ <strong id="pBrand">المتجر</strong></div>
+            <div class="p-actions">
+                <button type="button" class="lang-btn" id="langBtn" data-i18n-title="langTitle" title="تبديل اللغة">
+                    <span aria-hidden="true">🌐</span> <span class="lang-label">AR</span>
+                </button>
+                <a class="btn ghost" href="index.html" target="_blank" rel="noopener" data-i18n="viewStore">👁️ عرض المتجر</a>
+                <button class="btn danger" id="logoutBtn" data-i18n="logout">تسجيل الخروج</button>
+            </div>
+        </header>
+
+        <main class="p-body">
+            <!-- إحصائيات -->
+            <section class="stats">
+                <div class="stat"><span class="stat-num" id="statCount">0</span><span class="stat-lab" data-i18n="statCount">عدد المنتجات</span></div>
+                <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-lab" data-i18n="statTotal">إجمالي القيمة (دج)</span></div>
+                <div class="stat"><span class="stat-num" id="statName">—</span><span class="stat-lab" data-i18n="statName">اسم المحل</span></div>
+                <div class="stat"><span class="stat-num" id="statPending">0</span><span class="stat-lab" data-i18n="statPending">طلبات بانتظار المراجعة</span></div>
+            </section>
+
+            <div class="a-grid">
+                <!-- إعدادات المحل -->
+                <section class="a-card">
+                    <h2 data-i18n="setTitle">⚙️ إعدادات المحل</h2>
+                    <form id="settingsForm" class="form">
+                        <label for="sName" data-i18n="setName">اسم المحل</label>
+                        <input type="text" id="sName" required>
+
+                        <label for="sPhone" data-i18n="setPhone">رقم الهاتف</label>
+                        <input type="tel" id="sPhone" dir="ltr" value="0555 12 34 56" placeholder="0555 12 34 56">
+
+                        <label for="sMaps" data-i18n="setMaps">رابط موقع المحل على Google Maps</label>
+                        <input type="url" id="sMaps" dir="ltr" placeholder="https://www.google.com/maps/...">
+
+                        <button type="submit" class="btn primary" data-i18n="setSave">حفظ الإعدادات</button>
+                        <p class="note" data-i18n="setNote">أي تغيير هنا يظهر فوراً في واجهة المتجر (index.html).</p>
+                    </form>
+                </section>
+
+                <!-- إضافة / تعديل منتج -->
+                <section class="a-card">
+                    <h2 id="formTitle" data-i18n="prodFormNew">➕ إضافة منتج جديد</h2>
+                    <form id="productForm" class="form">
+                        <div class="img-field">
+                            <label class="file-btn" for="pImage" data-i18n="imgChoose">📷 اختر صورة من الجهاز</label>
+                            <input type="file" id="pImage" accept="image/*" hidden>
+                            <img id="pPreview" class="preview" hidden data-i18n-alt="pPrevAlt" alt="معاينة الصورة">
+                            <p class="note" data-i18n="imgNote">تُصغّر الصورة تلقائياً وتُحفظ محلياً في هذا المتصفح (LocalStorage).</p>
+                        </div>
+
+                        <label for="pName" data-i18n="pNameL">اسم المنتج</label>
+                        <input type="text" id="pName" required>
+
+                        <label for="pDesc" data-i18n="pDescL">وصف قصير</label>
+                        <textarea id="pDesc" rows="3"></textarea>
+
+                        <label for="pPrice" data-i18n="pPriceL">السعر (بالدينار الجزائري — دج)</label>
+                        <input type="number" id="pPrice" min="0" step="50" dir="ltr" required>
+
+                        <label for="pCat" data-i18n="pCatL">القائمة (الفئة)</label>
+                        <select id="pCat">
+                            <option value="clothes" data-i18n="catClothes">👕 الألبسة</option>
+                            <option value="pants" data-i18n="catPants">👖 السراويل</option>
+                            <option value="shoes" data-i18n="catShoes">👞 الأحذية</option>
+                        </select>
+
+                        <span class="f-label" data-i18n="pSizesL">مقاسات هذا المنتج المتوفرة في المحل</span>
+                        <div class="size-checks" id="pSizes"></div>
+                        <p class="size-hint" data-i18n="pSizesHint">علّم فقط المقاسات المتوفرة فعلياً في المحل — المقاسات غير المعلّمة تظهر للزبون "نافدة".</p>
+
+                        <div class="row-btns">
+                            <button type="submit" class="btn primary" id="saveBtn" data-i18n="addProd">إضافة المنتج</button>
+                            <button type="button" class="btn ghost" id="cancelEdit" hidden data-i18n="cancel">إلغاء</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- محرّر مقاسات كل قائمة (ألبسة / سراويل / أحذية) -->
+                <section class="a-card">
+                    <h2 data-i18n="sizesTitle">📏 مقاسات كل قائمة</h2>
+                    <p class="note" data-i18n="sizesNote">لكل قائمة مستقلة من مقاساتها. هذه المقاسات تظهر للزبون مع كل منتج في نفس القائمة، ويمكن إضافة أو حذف أي مقاس.</p>
+                    <div class="size-sets" id="sizeSets"></div>
+                </section>
+
+                <!-- إعدادات بريديموب -->
+                <section class="a-card">
+                    <h2 data-i18n="barTitle">💳 إعدادات بريديموب (BaridiMob)</h2>
+                    <form id="barForm" class="form">
+                        <label for="bAccount" data-i18n="barAccount">رقم حساب بريديموب (RIP)</label>
+                        <input type="text" id="bAccount" dir="ltr" data-i18n-ph="phRip" placeholder="[ضع رقم بريديموب / RIP هنا]">
+
+                        <label for="bBenef" data-i18n="barBenef">اسم المستفيد / التفاصيل</label>
+                        <input type="text" id="bBenef" data-i18n-ph="phBenef" placeholder="مثال: متجر أزياء ستايل">
+
+                        <label for="bLink" data-i18n="barLink">رابط بريديموب</label>
+                        <input type="url" id="bLink" dir="ltr" placeholder="https://baridimob.poste.dz">
+
+                        <button type="submit" class="btn primary" data-i18n="barSave">حفظ إعدادات بريديموب</button>
+                        <p class="note" data-i18n="barNote">تظهر هذه التفاصيل للزبون في نافذة الدفع عند الشراء. غيّر الرقم الافتراضي برقم حسابك الحقيقي.</p>
+                    </form>
+                </section>
+
+                <!-- قائمة المنتجات -->
+                <section class="a-card span-all">
+                    <h2><span data-i18n="prodListT">📦 المنتجات الحالية</span> (<span id="listCount">0</span>)</h2>
+                    <div class="prod-list" id="prodList"></div>
+                </section>
+
+                <!-- طلبات الدفع عبر بريديموب -->
+                <section class="a-card span-all">
+                    <h2><span data-i18n="ordListT">🧾 طلبات الدفع عبر بريديموب</span> (<span id="ordersCount">0</span>)</h2>
+                    <p class="orders-alert" data-i18n="ordersAlert">⚠️ تنبيه: الشحن/الإرسال يتم بعد التحقق من صورة إثبات الدفع المرفوعة من الزبون.</p>
+                    <div class="orders-list" id="ordersList"></div>
+                </section>
+            </div>
+
+            <p class="panel-note" data-i18n="panelNote">جميع البيانات (المنتجات والإعدادات وطلبات الدفع) محفوظة محلياً في هذا المتصفح فقط.</p>
+        </main>
+    </div>
+
+    <!-- عارض صورة إثبات الدفع -->
+    <div class="lightbox" id="lightbox" hidden>
+        <img id="lightboxImg" data-i18n-alt="oProofAlt" alt="صورة إثبات الدفع">
+    </div>
+
+    <div class="toast" id="adminToast"></div>
+
+    <!-- حذف أي جلسة دخول سابقة قبل تحميل سكربت اللوحة -->
+    <script>try { sessionStorage.clear(); } catch (e) {}</script>
+    <script>
+/* ============================================================
+   برمجة لوحة التحكم كاملة: تسجيل الدخول والحماية، إدارة المنتجات
+   والصور والأسعار بالدينار الجزائري (دج)، إعدادات بريديموب،
+   الطلبات، اللغات الثلاث (عربية/فرنسية/إنجليزية) مع RTL/LTR،
+   ونظام ترتيب القوائم من الأعلى إلى الأسفل، وإشعار انقطاع الإنترنت
+   — مضمّنة بالكامل بدون ملف خارجي
+   ============================================================ */
+/* ============================================================
+   لوحة التحكم — تسجيل الدخول / المنتجات / الإعدادات
+   ============================================================ */
+
+/* ---- بيانات الدخول (غيّرها من هنا بسهولة) ---- */
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = '1234';
+
+const K_SET = 'aziya_settings', K_PROD = 'aziya_products', K_SESS = 'aziya_admin_session',
+    K_BAR = 'aziya_baridimob', K_ORD = 'aziya_orders', K_SIZES = 'aziya_sizes';
+
+const DEFAULT_SETTINGS = {
+    name: 'أزياء ستايل',
+    phone: '0555 12 34 56',
+    maps: 'https://www.google.com/maps?q=36.7538,3.0588'
+};
+
+const DEFAULT_BARIDIMOB = {
+    account: '[ضع رقم بريديموب / RIP هنا]',
+    beneficiary: '',
+    link: 'https://baridimob.poste.dz'
+};
+
+const ORDER_STATUS = {
+    pending: { key: 'stPending', cls: 'st-pending' },
+    confirmed: { key: 'stConfirmed', cls: 'st-ok' },
+    rejected: { key: 'stRejected', cls: 'st-no' }
+};
+
+/* ============================================================
+   ترجمات لوحة التحكم — العربية (RTL) / الفرنسية (LTR) / الإنجليزية (LTR)
+   ============================================================ */
+const I18N = {
+    ar: {
+        dir: 'rtl', label: 'AR',
+        adminTitle: 'لوحة التحكم — إدارة المتجر',
+        offlineMsg: 'أنت غير متصل بالإنترنت، اتصل بالإنترنت وجرب المحاولة مرة أخرى',
+        langTitle: 'تبديل اللغة',
+        loginTitle: 'لوحة التحكم',
+        loginSub: 'سجّل الدخول لإدارة منتجاتك وإعدادات متجرك',
+        loginUser: 'البريد الإلكتروني',
+        loginPass: 'كلمة المرور',
+        loginBtn: 'تسجيل الدخول',
+        loginErr: 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+        loginHint: 'البيانات الافتراضية',
+        viewStore: '👁️ عرض المتجر',
+        logout: 'تسجيل الخروج',
+        statCount: 'عدد المنتجات',
+        statTotal: 'إجمالي القيمة (دج)',
+        statName: 'اسم المحل',
+        statPending: 'طلبات بانتظار المراجعة',
+        setTitle: '⚙️ إعدادات المحل',
+        setName: 'اسم المحل',
+        setPhone: 'رقم الهاتف',
+        setMaps: 'رابط موقع المحل على Google Maps',
+        setSave: 'حفظ الإعدادات',
+        setNote: 'أي تغيير هنا يظهر فوراً في واجهة المتجر (index.html).',
+        prodFormNew: '➕ إضافة منتج جديد',
+        prodFormEdit: '✏️ تعديل المنتج',
+        imgChoose: '📷 اختر صورة من الجهاز',
+        imgNote: 'تُصغّر الصورة تلقائياً وتُحفظ محلياً في هذا المتصفح (LocalStorage).',
+        pNameL: 'اسم المنتج',
+        pDescL: 'وصف قصير',
+        pPriceL: 'السعر (بالدينار الجزائري — دج)',
+        pCatL: 'القائمة (الفئة)',
+        catClothes: '👕 الألبسة',
+        catPants: '👖 السراويل',
+        catShoes: '👞 الأحذية',
+        pSizesL: 'مقاسات هذا المنتج المتوفرة في المحل',
+        pSizesHint: 'علّم فقط المقاسات المتوفرة فعلياً في المحل — المقاسات غير المعلّمة تظهر للزبون "نافدة".',
+        sizesTitle: '📏 مقاسات كل قائمة',
+        sizesNote: 'لكل قائمة مستقلة من مقاساتها. هذه المقاسات تظهر للزبون مع كل منتج في نفس القائمة، ويمكن إضافة أو حذف أي مقاس.',
+        sizesAdd: '+ إضافة',
+        sizesDel: 'حذف المقاس',
+        sizesPh: 'مقاس جديد',
+        sizesNone: 'لا توجد مقاسات بعد',
+        tSizeAdded: 'تمت إضافة المقاس',
+        tSizeDel: 'تم حذف المقاس',
+        vSizeDup: 'هذا المقاس موجود مسبقاً في هذه القائمة.',
+        vSizeEmpty: 'اكتب المقاس أولاً.',
+        grpEmpty: 'لا توجد منتجات في هذه القائمة.',
+        addProd: 'إضافة المنتج',
+        saveEdit: 'حفظ التعديلات',
+        cancel: 'إلغاء',
+        edit: 'تعديل',
+        del: 'حذف',
+        barTitle: '💳 إعدادات بريديموب (BaridiMob)',
+        barAccount: 'رقم حساب بريديموب (RIP)',
+        barBenef: 'اسم المستفيد / التفاصيل',
+        barLink: 'رابط بريديموب',
+        barSave: 'حفظ إعدادات بريديموب',
+        barNote: 'تظهر هذه التفاصيل للزبون في نافذة الدفع عند الشراء. غيّر الرقم الافتراضي برقم حسابك الحقيقي.',
+        prodListT: '📦 المنتجات الحالية',
+        ordListT: '🧾 طلبات الدفع عبر بريديموب',
+        ordersAlert: '⚠️ تنبيه: الشحن/الإرسال يتم بعد التحقق من صورة إثبات الدفع المرفوعة من الزبون.',
+        panelNote: 'جميع البيانات (المنتجات والإعدادات وطلبات الدفع) محفوظة محلياً في هذا المتصفح فقط.',
+        emptyProds: 'لا توجد منتجات. أضف منتجاً جديداً من النموذج أعلاه.',
+        emptyOrders: 'لا توجد طلبات دفع بعد. عندما يرسل زبون طلب دفع عبر بريديموب سيظهر هنا مع صورة الإثبات.',
+        stPending: 'بانتظار مراجعة الإثبات',
+        stConfirmed: 'تم تأكيد الدفع',
+        stRejected: 'مرفوض',
+        oCustomer: 'الزبون',
+        oContact: 'الاتصال',
+        oProduct: 'المنتج',
+        oAmount: 'المبلغ',
+        oRef: 'مرجع العملية',
+        oAccount: 'الحساب المُرسل إليه',
+        oNoImg: 'بدون صورة',
+        oProofAlt: 'إثبات الدفع',
+        oZoom: 'اضغط للتكبير',
+        actConfirm: '✓ تأكيد الدفع',
+        actReject: '✕ رفض',
+        actPending: '⏳ إعادة للمراجعة',
+        actDelete: '🗑 حذف الطلب',
+        oWarn: '⚠️ لا يتم الشحن/الإرسال إلا بعد التحقق من صورة إثبات الدفع وتأكيد الدفع.',
+        ordIdx: 'ترتيب العنصر في القائمة',
+        tWelcome: 'مرحباً بك في لوحة التحكم',
+        tLogout: 'تم تسجيل الخروج',
+        tSetSaved: 'تم حفظ الإعدادات — حدّث صفحة المتجر لرؤيتها',
+        tSetErr: 'تعذّر حفظ الإعدادات.',
+        tBarSaved: 'تم حفظ إعدادات بريديموب — حدّث صفحة المتجر لرؤيتها',
+        tBarErr: 'تعذّر حفظ إعدادات بريديموب.',
+        saveFull: 'تعذّر الحفظ: مساحة التخزين ممتلئة.',
+        saveFullProds: 'تعذّر الحفظ: مساحة التخزين ممتلئة.\nجرّب صورة أصغر أو احذف بعض المنتجات القديمة.',
+        tProdEdited: 'تم تعديل المنتج بنجاح',
+        tProdAdded: 'تمت إضافة المنتج بنجاح',
+        tEditCancelled: 'تم إلغاء التعديل',
+        tProdDeleted: 'تم حذف المنتج',
+        tOrdDeleted: 'تم حذف الطلب',
+        tOrdConfirmed: 'تم تأكيد الدفع — يمكن الشحن',
+        tOrdRejected: 'تم رفض الطلب',
+        tOrdPending: 'أُعيد الطلب للمراجعة',
+        cDelOrder: 'هل تريد حذف هذا الطلب نهائياً؟',
+        cConfirmPay: 'تأكيد استلام الدفع؟ سيتم اعتبار الطلب مؤكداً والمنتج جاهزاً للشحن.',
+        cDelProd: 'هل تريد حذف "{0}" نهائياً؟',
+        vImgType: 'الرجاء اختيار ملف صورة صالح.',
+        vImgRead: 'تعذّر قراءة الصورة، جرّب صورة أخرى.',
+        vName: 'الرجاء إدخال اسم المنتج.',
+        vPrice: 'الرجاء إدخال سعر صحيح بالدينار الجزائري.',
+        vImgReq: 'الرجاء اختيار صورة للمنتج.',
+        pPrevAlt: 'معاينة الصورة',
+        phRip: '[ضع رقم بريديموب / RIP هنا]',
+        phBenef: 'مثال: متجر أزياء ستايل',
+        cur: 'دج'
+    },
+    fr: {
+        dir: 'ltr', label: 'FR',
+        adminTitle: 'Tableau de bord — Administration du magasin',
+        offlineMsg: 'Vous n\'êtes pas connecté à Internet. Connectez-vous et réessayez.',
+        langTitle: 'Changer de langue',
+        loginTitle: 'Tableau de bord',
+        loginSub: 'Connectez-vous pour gérer vos produits et les paramètres de votre boutique',
+        loginUser: 'Adresse e-mail',
+        loginPass: 'Mot de passe',
+        loginBtn: 'Se connecter',
+        loginErr: 'E-mail ou mot de passe incorrect',
+        loginHint: 'Identifiants par défaut',
+        viewStore: '👁️ Voir la boutique',
+        logout: 'Déconnexion',
+        statCount: 'Nombre de produits',
+        statTotal: 'Valeur totale (DA)',
+        statName: 'Nom du magasin',
+        statPending: 'Demandes en attente',
+        setTitle: '⚙️ Paramètres du magasin',
+        setName: 'Nom du magasin',
+        setPhone: 'Numéro de téléphone',
+        setMaps: 'Lien Google Maps du magasin',
+        setSave: 'Enregistrer les paramètres',
+        setNote: 'Tout changement apparaît immédiatement sur la boutique (index.html).',
+        prodFormNew: '➕ Ajouter un produit',
+        prodFormEdit: '✏️ Modifier le produit',
+        imgChoose: '📷 Choisir une image de l\'appareil',
+        imgNote: 'L\'image est redimensionnée automatiquement et enregistrée localement (LocalStorage).',
+        pNameL: 'Nom du produit',
+        pDescL: 'Description courte',
+        pPriceL: 'Prix (en dinar algérien — DA)',
+        pCatL: 'Liste (catégorie)',
+        catClothes: '👕 Vêtements',
+        catPants: '👖 Pantalons',
+        catShoes: '👞 Chaussures',
+        pSizesL: 'Tailles disponibles en magasin pour ce produit',
+        pSizesHint: 'Cochez uniquement les tailles réellement en stock — les tailles non cochées apparaissent « Épuisé » au client.',
+        sizesTitle: '📏 Tailles de chaque liste',
+        sizesNote: 'Chaque liste a ses propres tailles. Elles apparaissent au client avec chaque produit de la même liste ; vous pouvez ajouter ou supprimer une taille.',
+        sizesAdd: '+ Ajouter',
+        sizesDel: 'Supprimer la taille',
+        sizesPh: 'Nouvelle taille',
+        sizesNone: 'Aucune taille pour le moment',
+        tSizeAdded: 'Taille ajoutée',
+        tSizeDel: 'Taille supprimée',
+        vSizeDup: 'Cette taille existe déjà dans cette liste.',
+        vSizeEmpty: 'Saisissez d\'abord la taille.',
+        grpEmpty: 'Aucun produit dans cette liste.',
+        addProd: 'Ajouter le produit',
+        saveEdit: 'Enregistrer les modifications',
+        cancel: 'Annuler',
+        edit: 'Modifier',
+        del: 'Supprimer',
+        barTitle: '💳 Paramètres BaridiMob',
+        barAccount: 'Numéro de compte BaridiMob (RIP)',
+        barBenef: 'Bénéficiaire / Détails',
+        barLink: 'Lien BaridiMob',
+        barSave: 'Enregistrer les paramètres BaridiMob',
+        barNote: 'Ces détails s\'affichent au client dans la fenêtre de paiement. Remplacez le numéro par le vôtre.',
+        prodListT: '📦 Produits actuels',
+        ordListT: '🧾 Demandes de paiement BaridiMob',
+        ordersAlert: '⚠️ L\'envoi ne se fait qu\'après vérification de la preuve de paiement jointe par le client.',
+        panelNote: 'Toutes les données (produits, paramètres, demandes) sont enregistrées localement dans ce navigateur uniquement.',
+        emptyProds: 'Aucun produit. Ajoutez-en un nouveau depuis le formulaire ci-dessus.',
+        emptyOrders: 'Aucune demande de paiement pour le moment. Elle apparaîtra ici avec la preuve.',
+        stPending: 'En attente de vérification',
+        stConfirmed: 'Paiement confirmé',
+        stRejected: 'Rejeté',
+        oCustomer: 'Client',
+        oContact: 'Contact',
+        oProduct: 'Produit',
+        oAmount: 'Montant',
+        oRef: 'Référence',
+        oAccount: 'Compte destinataire',
+        oNoImg: 'Sans image',
+        oProofAlt: 'Preuve de paiement',
+        oZoom: 'Cliquer pour agrandir',
+        actConfirm: '✓ Confirmer le paiement',
+        actReject: '✕ Rejeter',
+        actPending: '⏳ Revoir',
+        actDelete: '🗑 Supprimer la demande',
+        oWarn: '⚠️ L\'envoi ne se fait qu\'après vérification de la preuve et confirmation du paiement.',
+        ordIdx: 'Ordre de l\'élément dans la liste',
+        tWelcome: 'Bienvenue dans le tableau de bord',
+        tLogout: 'Déconnecté',
+        tSetSaved: 'Paramètres enregistrés — actualisez la boutique pour les voir',
+        tSetErr: 'Échec de l\'enregistrement des paramètres.',
+        tBarSaved: 'Paramètres BaridiMob enregistrés — actualisez la boutique',
+        tBarErr: 'Échec de l\'enregistrement des paramètres BaridiMob.',
+        saveFull: 'Échec : stockage plein.',
+        saveFullProds: 'Échec : stockage plein.\nEssayez une image plus petite ou supprimez d\'anciens produits.',
+        tProdEdited: 'Produit modifié avec succès',
+        tProdAdded: 'Produit ajouté avec succès',
+        tEditCancelled: 'Modification annulée',
+        tProdDeleted: 'Produit supprimé',
+        tOrdDeleted: 'Demande supprimée',
+        tOrdConfirmed: 'Paiement confirmé — prêt à expédier',
+        tOrdRejected: 'Demande rejetée',
+        tOrdPending: 'Demande remise en révision',
+        cDelOrder: 'Supprimer définitivement cette demande ?',
+        cConfirmPay: 'Confirmer la réception du paiement ? La demande sera validée et le produit prêt à l\'expédition.',
+        cDelProd: 'Supprimer définitivement « {0} » ?',
+        vImgType: 'Veuillez choisir un fichier image valide.',
+        vImgRead: 'Impossible de lire l\'image, essayez-en une autre.',
+        vName: 'Veuillez saisir le nom du produit.',
+        vPrice: 'Veuillez saisir un prix valide en dinar algérien.',
+        vImgReq: 'Veuillez choisir une image pour le produit.',
+        pPrevAlt: 'Aperçu de l\'image',
+        phRip: '[Entrez votre numéro BaridiMob / RIP]',
+        phBenef: 'Ex. : Boutique Aziya Style',
+        cur: 'DA'
+    },
+    en: {
+        dir: 'ltr', label: 'EN',
+        adminTitle: 'Dashboard — Store administration',
+        offlineMsg: 'You are offline. Connect to the internet and try again.',
+        langTitle: 'Change language',
+        loginTitle: 'Dashboard',
+        loginSub: 'Sign in to manage your products and store settings',
+        loginUser: 'Email address',
+        loginPass: 'Password',
+        loginBtn: 'Sign in',
+        loginErr: 'Incorrect email or password',
+        loginHint: 'Default credentials',
+        viewStore: '👁️ View store',
+        logout: 'Log out',
+        statCount: 'Products count',
+        statTotal: 'Total value (DZD)',
+        statName: 'Store name',
+        statPending: 'Pending orders',
+        setTitle: '⚙️ Store settings',
+        setName: 'Store name',
+        setPhone: 'Phone number',
+        setMaps: 'Store location on Google Maps',
+        setSave: 'Save settings',
+        setNote: 'Any change appears instantly on the store (index.html).',
+        prodFormNew: '➕ Add new product',
+        prodFormEdit: '✏️ Edit product',
+        imgChoose: '📷 Choose an image from device',
+        imgNote: 'The image is auto-resized and saved locally (LocalStorage).',
+        pNameL: 'Product name',
+        pDescL: 'Short description',
+        pPriceL: 'Price (Algerian dinar — DZD)',
+        pCatL: 'List (category)',
+        catClothes: '👕 Clothing',
+        catPants: '👖 Trousers',
+        catShoes: '👞 Shoes',
+        pSizesL: 'Sizes available in store for this product',
+        pSizesHint: 'Check only the sizes actually in stock — unchecked sizes show "Out of stock" to the customer.',
+        sizesTitle: '📏 Sizes per list',
+        sizesNote: 'Each list has its own sizes. They appear to the customer with every product in the same list; you can add or remove any size.',
+        sizesAdd: '+ Add',
+        sizesDel: 'Delete size',
+        sizesPh: 'New size',
+        sizesNone: 'No sizes yet',
+        tSizeAdded: 'Size added',
+        tSizeDel: 'Size deleted',
+        vSizeDup: 'This size already exists in this list.',
+        vSizeEmpty: 'Enter the size first.',
+        grpEmpty: 'No products in this list.',
+        addProd: 'Add product',
+        saveEdit: 'Save changes',
+        cancel: 'Cancel',
+        edit: 'Edit',
+        del: 'Delete',
+        barTitle: '💳 BaridiMob settings',
+        barAccount: 'BaridiMob account number (RIP)',
+        barBenef: 'Beneficiary / details',
+        barLink: 'BaridiMob link',
+        barSave: 'Save BaridiMob settings',
+        barNote: 'These details are shown to the customer at checkout. Replace the default number with yours.',
+        prodListT: '📦 Current products',
+        ordListT: '🧾 BaridiMob payment requests',
+        ordersAlert: '⚠️ Shipping happens only after the customer\'s payment proof is verified.',
+        panelNote: 'All data (products, settings, payment requests) is stored locally in this browser only.',
+        emptyProds: 'No products. Add a new one from the form above.',
+        emptyOrders: 'No payment requests yet. They will appear here with the proof image.',
+        stPending: 'Awaiting proof review',
+        stConfirmed: 'Payment confirmed',
+        stRejected: 'Rejected',
+        oCustomer: 'Customer',
+        oContact: 'Contact',
+        oProduct: 'Product',
+        oAmount: 'Amount',
+        oRef: 'Reference',
+        oAccount: 'Sent-to account',
+        oNoImg: 'No image',
+        oProofAlt: 'Payment proof',
+        oZoom: 'Click to zoom',
+        actConfirm: '✓ Confirm payment',
+        actReject: '✕ Reject',
+        actPending: '⏳ Back to review',
+        actDelete: '🗑 Delete order',
+        oWarn: '⚠️ No shipping until the proof image is verified and payment confirmed.',
+        ordIdx: 'Item order in the list',
+        tWelcome: 'Welcome to the dashboard',
+        tLogout: 'Logged out',
+        tSetSaved: 'Settings saved — refresh the store to see them',
+        tSetErr: 'Could not save settings.',
+        tBarSaved: 'BaridiMob settings saved — refresh the store',
+        tBarErr: 'Could not save BaridiMob settings.',
+        saveFull: 'Save failed: storage full.',
+        saveFullProds: 'Save failed: storage full.\nTry a smaller image or delete some old products.',
+        tProdEdited: 'Product updated successfully',
+        tProdAdded: 'Product added successfully',
+        tEditCancelled: 'Edit cancelled',
+        tProdDeleted: 'Product deleted',
+        tOrdDeleted: 'Order deleted',
+        tOrdConfirmed: 'Payment confirmed — ready to ship',
+        tOrdRejected: 'Order rejected',
+        tOrdPending: 'Order back under review',
+        cDelOrder: 'Delete this order permanently?',
+        cConfirmPay: 'Confirm payment received? The order will be marked confirmed and the product ready to ship.',
+        cDelProd: 'Delete "{0}" permanently?',
+        vImgType: 'Please choose a valid image file.',
+        vImgRead: 'Could not read the image, try another one.',
+        vName: 'Please enter the product name.',
+        vPrice: 'Please enter a valid price in Algerian dinar.',
+        vImgReq: 'Please choose a product image.',
+        pPrevAlt: 'Image preview',
+        phRip: '[Enter your BaridiMob / RIP number]',
+        phBenef: 'Ex: Aziya Style store',
+        cur: 'DZD'
+    }
+};
+
+/* ---- اللغة واتجاه الواجهة (يُخزَّن بشكل مستقل عن واجهة المتجر) ---- */
+const LANG_ORDER = ['ar', 'fr', 'en'];
+const K_LANG = 'aziya_admin_lang';
+let lang = localStorage.getItem(K_LANG) || 'ar';
+if (!I18N[lang]) lang = 'ar';
+
+const t = key => (I18N[lang][key] !== undefined ? I18N[lang][key] : key);
+
+function applyLang() {
+    const cfg = I18N[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = cfg.dir;
+    document.querySelectorAll('.lang-label').forEach(el => { el.textContent = cfg.label; });
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (cfg[key] !== undefined) el.textContent = cfg[key];
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (cfg[key] !== undefined) {
+            el.title = cfg[key];
+            el.setAttribute('aria-label', cfg[key]);
+        }
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+        const key = el.getAttribute('data-i18n-alt');
+        if (cfg[key] !== undefined) el.alt = cfg[key];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (cfg[key] !== undefined) el.placeholder = cfg[key];
+    });
+    document.title = cfg.adminTitle;
+    /* إعادة تطبيق الحالة الديناميكية لعنوان نموذج المنتج */
+    if ($('formTitle')) {
+        if (editingId) {
+            $('formTitle').textContent = t('prodFormEdit');
+            $('saveBtn').textContent = t('saveEdit');
+        } else {
+            $('formTitle').textContent = t('prodFormNew');
+            $('saveBtn').textContent = t('addProd');
+        }
+    }
+    /* إعادة عرض القوائم المُولَّدة ديناميكياً (المنتجات والطلبات ومقاسات القوائم) باللغة الجديدة */
+    if ($('prodList')) renderList();
+    if ($('ordersList')) renderOrders();
+    if ($('statCount')) updateStats();
+    if ($('sizeSets')) renderSizeSets();
+    if ($('pSizes')) renderSizeChecks();
+    updateOnlineStatus();
+}
+
+function nextLang() {
+    const i = LANG_ORDER.indexOf(lang);
+    lang = LANG_ORDER[(i + 1) % LANG_ORDER.length];
+    try { localStorage.setItem(K_LANG, lang); } catch (e) {}
+    applyLang();
+}
+
+/* ============================================================
+   إشعار انقطاع الإنترنت — يظهر أعلى الصفحة فقط عند عدم الاتصال
+   ============================================================ */
+function updateOnlineStatus() {
+    const bar = $('offlineBar');
+    if (!bar) return;
+    const offline = navigator.onLine === false;
+    bar.hidden = !offline;
+    document.body.classList.toggle('offline', offline);
+    measureOfflineBar();
+}
+
+function measureOfflineBar() {
+    const bar = $('offlineBar');
+    if (!bar || bar.hidden) return;
+    document.documentElement.style.setProperty('--offline-h', bar.offsetHeight + 'px');
+}
+
+/* ---- منتجات افتراضية (3 فئات مستقلة: ألبسة / سراويل / أحذية + مقاسات كل قطعة) ---- */
+const SEED_PRODUCTS = [
+    { id: 's1', cat: 'clothes', name: 'قميص كلاسيكي قطني', desc: 'قميص قطني بقصّة أنيقة مناسبة للعمل والمناسبات.', price: 2500, img: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&q=80', badge: 'جديد',
+      sizes: [{ v: 'S', ok: true }, { v: 'M', ok: true }, { v: 'L', ok: true }, { v: 'XL', ok: true }, { v: 'XXL', ok: false }] },
+    { id: 's3', cat: 'clothes', name: 'جاكيت جينز أزرق', desc: 'جاكيت جينز عصري يناسب مختلف الإطلالات.', price: 5900, img: 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=600&q=80', badge: '',
+      sizes: [{ v: 'S', ok: true }, { v: 'M', ok: true }, { v: 'L', ok: false }, { v: 'XL', ok: true }, { v: 'XXL', ok: true }] },
+    { id: 's4', cat: 'clothes', name: 'تيشيرت أوفرسايز', desc: 'تيشيرت مريح بقصّة أوفرسايز بلمسة عصرية.', price: 1800, img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80', badge: 'خصم',
+      sizes: [{ v: 'S', ok: true }, { v: 'M', ok: true }, { v: 'L', ok: true }, { v: 'XL', ok: true }, { v: 'XXL', ok: true }] },
+    { id: 's6', cat: 'clothes', name: 'تريكو صوف أبيض', desc: 'تريكو صوف دافئ بقصّة رجالية أنيقة تناسب الشتاء.', price: 4500, img: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=80', badge: 'جديد',
+      sizes: [{ v: 'S', ok: false }, { v: 'M', ok: true }, { v: 'L', ok: true }, { v: 'XL', ok: true }, { v: 'XXL', ok: true }] },
+    { id: 's2', cat: 'pants', name: 'بنطلون جينز أزرق', desc: 'بنطلون جينز بقصّة رجولية عصرية تناسب مختلف الإطلالات.', price: 4200, img: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&q=80', badge: '',
+      sizes: [{ v: '30', ok: true }, { v: '32', ok: true }, { v: '34', ok: true }, { v: '36', ok: true }, { v: '38', ok: false }] },
+    { id: 's7', cat: 'pants', name: 'سروال كاكي رسمي', desc: 'سروال كاكي بقصّة مستقيمة وخامّة مريحة للعمل والخروجات.', price: 3800, img: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&q=80', badge: '',
+      sizes: [{ v: '30', ok: true }, { v: '32', ok: true }, { v: '34', ok: false }, { v: '36', ok: true }, { v: '38', ok: true }] },
+    { id: 's5', cat: 'shoes', name: 'حذاء رياضي كاجوال', desc: 'حذاء رياضي مريح بتصميم عصري للاستخدام اليومي.', price: 3500, img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=80', badge: '',
+      sizes: [{ v: '39', ok: true }, { v: '40', ok: true }, { v: '41', ok: true }, { v: '42', ok: true }, { v: '43', ok: true }, { v: '44', ok: false }, { v: '45', ok: false }] },
+    { id: 's8', cat: 'shoes', name: 'حذاء جلد بن كلاسيكي', desc: 'حذاء جلد أصلي بلمسة كلاسيكية أنيقة للمناسبات الرسمية.', price: 6500, img: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=600&q=80', badge: '',
+      sizes: [{ v: '39', ok: false }, { v: '40', ok: true }, { v: '41', ok: true }, { v: '42', ok: true }, { v: '43', ok: true }, { v: '44', ok: true }, { v: '45', ok: true }] }
+];
+
+/* ---- الفئات الثلاث المستقلة (كل قائمة لها مقاساتها وترتيبها الخاص) ---- */
+const CATS = [
+    { key: 'clothes', label: 'catClothes' },
+    { key: 'pants', label: 'catPants' },
+    { key: 'shoes', label: 'catShoes' }
+];
+
+/* ---- المقاسات الافتراضية لكل قائمة (يعدّلها الأدمن ويتخزّن في aziya_sizes) ---- */
+const DEFAULT_SIZES = {
+    clothes: ['S', 'M', 'L', 'XL', 'XXL'],
+    pants: ['30', '32', '34', '36', '38'],
+    shoes: ['39', '40', '41', '42', '43', '44', '45']
+};
+
+function getSizes() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(K_SIZES) || '{}') || {}; } catch (e) { saved = {}; }
+    const out = {};
+    CATS.forEach(c => {
+        out[c.key] = (Array.isArray(saved[c.key]) && saved[c.key].length)
+            ? saved[c.key].slice()
+            : DEFAULT_SIZES[c.key].slice();
+    });
+    return out;
+}
+
+function saveSizes(obj) {
+    try { localStorage.setItem(K_SIZES, JSON.stringify(obj)); return true; }
+    catch (e) { alert(t('saveFull')); return false; }
+}
+
+/* ---- ترحيل المنتجات القديمة (قبل نظام الفئات/المقاسات) إلى القوائم الثلاث ---- */
+function migrateProducts() {
+    const raw = localStorage.getItem(K_PROD);
+    if (raw === null) return;
+    let list;
+    try { list = JSON.parse(raw); } catch (e) { return; }
+    if (!Array.isArray(list)) return;
+    let changed = false;
+    list.forEach(p => {
+        if (!p || typeof p !== 'object') return;
+        if (!p.cat) {
+            const id = String(p.id);
+            p.cat = (id === 's2' || id === 's7') ? 'pants' : (id === 's5' || id === 's8') ? 'shoes' : 'clothes';
+            changed = true;
+        }
+        if (!Array.isArray(p.sizes)) {
+            p.sizes = (DEFAULT_SIZES[p.cat] || DEFAULT_SIZES.clothes).map(v => ({ v: v, ok: true }));
+            changed = true;
+        }
+    });
+    if (changed) { try { localStorage.setItem(K_PROD, JSON.stringify(list)); } catch (e) { /* ممتلئ */ } }
+}
+
+const $ = id => document.getElementById(id);
+const fmt = n => (Number(n) || 0).toLocaleString('fr-FR');
+
+function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function getSettings() {
+    let s;
+    try {
+        s = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(K_SET) || '{}'));
+    } catch (e) { s = Object.assign({}, DEFAULT_SETTINGS); }
+    /* ضمان عدم فراغ أي حقل أساسي أبداً (خصوصاً رقم الهاتف) */
+    if (!s.phone || String(s.phone).trim() === '') s.phone = DEFAULT_SETTINGS.phone;
+    if (!s.name || String(s.name).trim() === '') s.name = DEFAULT_SETTINGS.name;
+    if (!s.maps || String(s.maps).trim() === '') s.maps = DEFAULT_SETTINGS.maps;
+    return s;
+}
+
+function getBaridiMob() {
+    let b;
+    try {
+        b = Object.assign({}, DEFAULT_BARIDIMOB, JSON.parse(localStorage.getItem(K_BAR) || '{}'));
+    } catch (e) { b = Object.assign({}, DEFAULT_BARIDIMOB); }
+    if (!b.account || String(b.account).trim() === '') b.account = DEFAULT_BARIDIMOB.account;
+    if (!b.link || String(b.link).trim() === '') b.link = DEFAULT_BARIDIMOB.link;
+    if (!b.beneficiary) b.beneficiary = '';
+    return b;
+}
+
+function getOrders() {
+    try {
+        const a = JSON.parse(localStorage.getItem(K_ORD) || '[]');
+        return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+}
+
+function saveOrders(list) {
+    try {
+        localStorage.setItem(K_ORD, JSON.stringify(list));
+        return true;
+    } catch (e) { alert(t('saveFull')); return false; }
+}
+
+function getProducts() {
+    const raw = localStorage.getItem(K_PROD);
+    if (raw === null) return SEED_PRODUCTS.slice();
+    try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : SEED_PRODUCTS.slice();
+    } catch (e) { return SEED_PRODUCTS.slice(); }
+}
+
+function saveProducts(arr) {
+    try {
+        localStorage.setItem(K_PROD, JSON.stringify(arr));
+        return true;
+    } catch (e) {
+        alert(t('saveFullProds'));
+        return false;
+    }
+}
+
+let toastTimer;
+function toast(msg) {
+    const el = $('adminToast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ---- تصغير الصورة قبل الحفظ ---- */
+function readImage(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('decode'));
+            img.onload = () => {
+                const max = 900;
+                let w = img.naturalWidth, h = img.naturalHeight;
+                const scale = Math.min(1, max / Math.max(w, h));
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(c.toDataURL('image/jpeg', 0.82));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+/* ---- تسجيل الدخول ---- */
+function isLoggedIn() { return sessionStorage.getItem(K_SESS) === '1'; }
+
+function showLogin() {
+    $('loginScreen').hidden = false;
+    $('adminPanel').hidden = true;
+}
+
+function showPanel() {
+    $('loginScreen').hidden = true;
+    $('adminPanel').hidden = false;
+    loadSettingsForm();
+    loadBarForm();
+    renderList();
+    renderOrders();
+    updateStats();
+}
+
+function bindLogin() {
+    $('loginHint').textContent = t('loginHint') + ': ' + ADMIN_USER + ' / ' + ADMIN_PASS;
+
+    $('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const u = $('username').value.trim();
+        const p = $('password').value;
+        if (u === ADMIN_USER && p === ADMIN_PASS) {
+            sessionStorage.setItem(K_SESS, '1');
+            $('loginErr').hidden = true;
+            $('password').value = '';
+            showPanel();
+            toast(t('tWelcome'));
+        } else {
+            $('loginErr').hidden = false;
+            $('password').value = '';
+            $('password').focus();
+        }
+    });
+
+    $('logoutBtn').onclick = () => {
+        sessionStorage.removeItem(K_SESS);
+        showLogin();
+        toast(t('tLogout'));
+    };
+}
+/* ============================================================
+   الإعدادات والمنتجات
+   ============================================================ */
+
+/* ---- إعدادات المحل ---- */
+function loadSettingsForm() {
+    const s = getSettings();
+    $('sName').value = s.name;
+    $('sPhone').value = s.phone;
+    $('sMaps').value = s.maps;
+    $('pBrand').textContent = s.name;
+    $('statName').textContent = s.name;
+}
+
+function bindSettings() {
+    $('settingsForm').addEventListener('submit', e => {
+        e.preventDefault();
+        let maps = $('sMaps').value.trim();
+        if (maps && !/^https?:\/\//i.test(maps)) maps = 'https://' + maps;
+
+        const cur = getSettings();
+        const data = {
+            name: $('sName').value.trim() || cur.name,
+            phone: $('sPhone').value.trim() || cur.phone,
+            maps: maps || cur.maps
+        };
+        try {
+            localStorage.setItem(K_SET, JSON.stringify(data));
+        } catch (err) { alert(t('tSetErr')); return; }
+
+        loadSettingsForm();
+        toast(t('tSetSaved'));
+    });
+}
+
+/* ---- إعدادات بريديموب ---- */
+function loadBarForm() {
+    const b = getBaridiMob();
+    $('bAccount').value = b.account;
+    $('bBenef').value = b.beneficiary;
+    $('bLink').value = b.link;
+}
+
+function bindBar() {
+    $('barForm').addEventListener('submit', e => {
+        e.preventDefault();
+        let link = $('bLink').value.trim();
+        if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+
+        const cur = getBaridiMob();
+        const data = {
+            account: $('bAccount').value.trim() || cur.account,
+            beneficiary: $('bBenef').value.trim(),
+            link: link || cur.link
+        };
+        try {
+            localStorage.setItem(K_BAR, JSON.stringify(data));
+        } catch (err) { alert(t('tBarErr')); return; }
+
+        loadBarForm();
+        toast(t('tBarSaved'));
+    });
+}
+
+/* ---- طلبات الدفع (مرتبة من الأعلى إلى الأسفل — كل قائمة مستقلة) ---- */
+function renderOrders() {
+    const list = getOrders();
+    const box = $('ordersList');
+    $('ordersCount').textContent = list.length;
+
+    if (!list.length) {
+        box.innerHTML = '<p class="empty-list">' + t('emptyOrders') + '</p>';
+        return;
+    }
+
+    box.innerHTML = list.map((o, i) => {
+        const st = ORDER_STATUS[o.status] || ORDER_STATUS.pending;
+        const d = new Date(o.date || Date.now());
+        const date = d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        return `
+        <div class="order-card" data-id="${esc(o.id)}">
+            <div class="o-head">
+                <span class="o-st ${st.cls}">${t(st.key)}</span>
+                <span class="o-date">#${i + 1} · ${date}</span>
+            </div>
+            <div class="o-grid">
+                <div class="o-info">
+                    <p><b>${t('oCustomer')}:</b> ${esc(o.customer)}</p>
+                    <p><b>${t('oContact')}:</b> ${esc(o.contact)}</p>
+                    <p><b>${t('oProduct')}:</b> ${esc(o.product)}</p>
+                    <p><b>${t('oAmount')}:</b> ${fmt(o.amount)} ${t('cur')}</p>
+                    <p><b>${t('oRef')}:</b> <span dir="ltr">${esc(o.ref)}</span></p>
+                    <p><b>${t('oAccount')}:</b> <span dir="ltr">${esc(o.account || '—')}</span></p>
+                </div>
+                <div class="o-proof">
+                    ${o.image
+                        ? `<img src="${esc(o.image)}" alt="${t('oProofAlt')}" class="o-thumb" data-full="${esc(o.image)}" title="${t('oZoom')}">`
+                        : '<span class="empty-list">' + t('oNoImg') + '</span>'}
+                </div>
+            </div>
+            <div class="o-actions">
+                <button class="btn-mini ok" data-act="confirm">${t('actConfirm')}</button>
+                <button class="btn-mini no" data-act="reject">${t('actReject')}</button>
+                <button class="btn-mini warn" data-act="pending">${t('actPending')}</button>
+                <button class="btn-mini del" data-act="delete">${t('actDelete')}</button>
+            </div>
+            <p class="o-warn">${t('oWarn')}</p>
+        </div>`;
+    }).join('');
+}
+
+function bindOrders() {
+    $('ordersList').addEventListener('click', e => {
+        const thumb = e.target.closest('.o-thumb');
+        if (thumb) {
+            $('lightboxImg').src = thumb.getAttribute('data-full');
+            $('lightbox').hidden = false;
+            return;
+        }
+
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const card = btn.closest('.order-card');
+        if (!card) return;
+        const id = card.getAttribute('data-id');
+        const act = btn.getAttribute('data-act');
+        const list = getOrders();
+        const idx = list.findIndex(x => String(x.id) === String(id));
+        if (idx < 0) return;
+
+        if (act === 'delete') {
+            if (!confirm(t('cDelOrder'))) return;
+            list.splice(idx, 1);
+        } else {
+            if (act === 'confirm' && !confirm(t('cConfirmPay'))) return;
+            list[idx].status = act === 'confirm' ? 'confirmed' : (act === 'reject' ? 'rejected' : 'pending');
+        }
+        if (!saveOrders(list)) return;
+        renderOrders();
+        updateStats();
+        toast(act === 'delete' ? t('tOrdDeleted')
+            : act === 'confirm' ? t('tOrdConfirmed')
+            : act === 'reject' ? t('tOrdRejected') : t('tOrdPending'));
+    });
+
+    /* تكبير صورة الإثبات */
+    $('lightbox').addEventListener('click', () => { $('lightbox').hidden = true; });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') $('lightbox').hidden = true;
+    });
+}
+
+/* ---- المنتجات: عرض (مرتبة من الأعلى إلى الأسفل — كل قائمة مستقلة) ---- */
+/* ---- عرض المنتجات: 3 قوائم مستقلة تماماً (ألبسة / سراويل / أحذية) ---- */
+function renderList() {
+    const list = getProducts();
+    const box = $('prodList');
+    $('listCount').textContent = list.length;
+
+    if (!list.length) {
+        box.innerHTML = '<p class="empty-list">' + t('emptyProds') + '</p>';
+        return;
+    }
+
+    box.innerHTML = CATS.map(c => {
+        const items = list.filter(p => (p.cat || 'clothes') === c.key);
+        const rows = items.length
+            ? items.map((p, i) => `
+            <div class="p-item">
+                <span class="p-idx" title="${t('ordIdx')}">${i + 1}</span>
+                <img class="p-thumb" src="${esc(p.img)}" alt="${esc(p.name)}">
+                <div class="p-info">
+                    <div class="p-name">${esc(p.name)}</div>
+                    <div class="p-desc">${esc(p.desc || '')}</div>
+                    <div class="p-price">${fmt(p.price)} ${t('cur')}</div>
+                </div>
+                <div class="p-btns">
+                    <button class="mini edit" data-edit="${esc(p.id)}">${t('edit')}</button>
+                    <button class="mini del" data-del="${esc(p.id)}">${t('del')}</button>
+                </div>
+            </div>`).join('')
+            : '<p class="p-group-empty">' + t('grpEmpty') + '</p>';
+        return `
+        <div class="p-group" data-cat="${c.key}">
+            <div class="p-group-head">
+                <h3>${t(c.label)}</h3>
+                <span class="p-group-count">${items.length}</span>
+            </div>
+            <div class="p-rows">${rows}</div>
+        </div>`;
+    }).join('');
+}
+
+function updateStats() {
+    const list = getProducts();
+    $('statCount').textContent = list.length;
+    $('statTotal').textContent = fmt(list.reduce((s, p) => s + (Number(p.price) || 0), 0));
+    const pend = getOrders().filter(o => (o.status || 'pending') === 'pending').length;
+    $('statPending').textContent = pend;
+}
+
+/* ---- منتجات: إضافة / تعديل / حذف ---- */
+let editingId = null;
+let imageData = '';
+
+/* ---- مربعات تحديد مقاسات المنتج حسب قائمته ---- */
+function renderSizeChecks() {
+    const box = $('pSizes');
+    if (!box || !$('pCat')) return;
+    const cat = $('pCat').value || 'clothes';
+    const set = getSizes()[cat] || [];
+
+    /* الحالة الحالية للمربعات (تحافظ على اختيار الأدمن أثناء التعديل) */
+    const prev = {};
+    box.querySelectorAll('[data-size]').forEach(cb => { prev[cb.getAttribute('data-size')] = cb.checked; });
+
+    /* عند التعديل: مقاسات المنتج المحفوظة هي المرجع */
+    const editing = editingId ? getProducts().find(x => String(x.id) === String(editingId)) : null;
+    const saved = (editing && Array.isArray(editing.sizes)) ? editing.sizes : null;
+
+    if (!set.length) {
+        box.innerHTML = '<span class="ss-none">' + t('sizesNone') + '</span>';
+        return;
+    }
+    box.innerHTML = set.map(v => {
+        let ok;
+        if (saved) {
+            const s = saved.find(x => String(x.v) === String(v));
+            ok = s ? !!s.ok : false;
+        } else if (prev[v] !== undefined) {
+            ok = prev[v];
+        } else {
+            ok = true;
+        }
+        return `<label class="size-check"><input type="checkbox" data-size="${esc(v)}" ${ok ? 'checked' : ''}> <span>${esc(v)}</span></label>`;
+    }).join('');
+}
+
+function collectSizeChecks() {
+    const sizes = [];
+    $('pSizes').querySelectorAll('[data-size]').forEach(cb =>
+        sizes.push({ v: cb.getAttribute('data-size'), ok: cb.checked }));
+    return sizes;
+}
+
+/* ---- محرّر مقاسات كل قائمة (إضافة/حذف مستقل لكل قائمة) ---- */
+function renderSizeSets() {
+    const box = $('sizeSets');
+    if (!box) return;
+    const sizes = getSizes();
+    box.innerHTML = CATS.map(c => {
+        const arr = sizes[c.key] || [];
+        const chips = arr.length
+            ? arr.map(v => `<span class="ss-chip">${esc(v)}<button type="button" data-del-size="${esc(v)}" title="${t('sizesDel')}" aria-label="${t('sizesDel')}">✕</button></span>`).join('')
+            : '<span class="ss-none">' + t('sizesNone') + '</span>';
+        return `
+        <div class="size-set" data-cat="${c.key}">
+            <div class="ss-head">
+                <h3>${t(c.label)}</h3>
+                <span class="ss-count">${arr.length}</span>
+            </div>
+            <div class="ss-chips">${chips}</div>
+            <div class="ss-add">
+                <input type="text" class="ss-input" maxlength="8" dir="ltr" placeholder="${t('sizesPh')}" aria-label="${t('sizesPh')}">
+                <button type="button" class="btn primary" data-add-size>${t('sizesAdd')}</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function bindSizeSets() {
+    const box = $('sizeSets');
+    if (!box) return;
+    box.addEventListener('click', e => {
+        const set = e.target.closest('.size-set');
+        if (!set) return;
+        const cat = set.getAttribute('data-cat');
+        const sizes = getSizes();
+
+        const del = e.target.closest('[data-del-size]');
+        if (del) {
+            const v = del.getAttribute('data-del-size');
+            sizes[cat] = (sizes[cat] || []).filter(x => x !== v);
+            if (!saveSizes(sizes)) return;
+            renderSizeSets();
+            renderSizeChecks();
+            toast(t('tSizeDel'));
+            return;
+        }
+
+        const add = e.target.closest('[data-add-size]');
+        if (add) {
+            const input = set.querySelector('.ss-input');
+            const v = (input.value || '').trim();
+            if (!v) { alert(t('vSizeEmpty')); input.focus(); return; }
+            if ((sizes[cat] || []).some(x => String(x).toLowerCase() === v.toLowerCase())) {
+                alert(t('vSizeDup')); input.select(); return;
+            }
+            sizes[cat] = (sizes[cat] || []).concat([v]);
+            if (!saveSizes(sizes)) return;
+            renderSizeSets();
+            renderSizeChecks();
+            toast(t('tSizeAdded'));
+        }
+    });
+
+    /* إدخال المقاس الجديد بالضغط على Enter */
+    box.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const input = e.target.closest('.ss-input');
+        if (!input) return;
+        e.preventDefault();
+        const btn = input.parentElement.querySelector('[data-add-size]');
+        if (btn) btn.click();
+    });
+}
+
+function resetForm() {
+    editingId = null;
+    imageData = '';
+    $('productForm').reset();
+    $('pPreview').hidden = true;
+    $('pPreview').src = '';
+    $('formTitle').textContent = t('prodFormNew');
+    $('saveBtn').textContent = t('addProd');
+    $('cancelEdit').hidden = true;
+    $('pCat').value = 'clothes';
+    renderSizeChecks();
+}
+
+function bindProducts() {
+    $('pImage').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { alert(t('vImgType')); return; }
+        try {
+            imageData = await readImage(file);
+            const pv = $('pPreview');
+            pv.src = imageData;
+            pv.hidden = false;
+        } catch (err) {
+            alert(t('vImgRead'));
+        }
+    });
+
+    $('productForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = $('pName').value.trim();
+        const desc = $('pDesc').value.trim();
+        const price = Number($('pPrice').value);
+        const cat = $('pCat').value || 'clothes';
+        const sizes = collectSizeChecks();
+
+        if (!name) { alert(t('vName')); return; }
+        if (!Number.isFinite(price) || price < 0) { alert(t('vPrice')); return; }
+        if (!editingId && !imageData) { alert(t('vImgReq')); return; }
+
+        const list = getProducts();
+
+        if (editingId) {
+            const i = list.findIndex(p => String(p.id) === String(editingId));
+            if (i > -1) {
+                list[i].name = name;
+                list[i].desc = desc;
+                list[i].price = price;
+                list[i].cat = cat;
+                list[i].sizes = sizes;
+                if (imageData) list[i].img = imageData;
+            }
+            if (!saveProducts(list)) return;
+            toast(t('tProdEdited'));
+        } else {
+            list.unshift({
+                id: 'p' + Date.now(),
+                name: name,
+                desc: desc,
+                price: price,
+                cat: cat,
+                sizes: sizes,
+                img: imageData,
+                badge: 'جديد'
+            });
+            if (!saveProducts(list)) return;
+            toast(t('tProdAdded'));
+        }
+
+        resetForm();
+        renderList();
+        updateStats();
+    });
+
+    /* تغيير القائمة (الفئة) يُعيد مربعات المقاسات الخاصة بها */
+    $('pCat').addEventListener('change', renderSizeChecks);
+
+    $('cancelEdit').onclick = () => {
+        resetForm();
+        toast(t('tEditCancelled'));
+    };
+
+    $('prodList').addEventListener('click', e => {
+        const ed = e.target.closest('[data-edit]');
+        if (ed) return startEdit(ed.getAttribute('data-edit'));
+        const dl = e.target.closest('[data-del]');
+        if (dl) return removeProduct(dl.getAttribute('data-del'));
+    });
+}
+
+function startEdit(id) {
+    const p = getProducts().find(x => String(x.id) === String(id));
+    if (!p) return;
+    editingId = id;
+    imageData = '';
+    $('pName').value = p.name;
+    $('pDesc').value = p.desc || '';
+    $('pPrice').value = p.price;
+    $('pCat').value = p.cat || 'clothes';
+    renderSizeChecks();
+    const pv = $('pPreview');
+    pv.src = p.img;
+    pv.hidden = false;
+    $('formTitle').textContent = t('prodFormEdit');
+    $('saveBtn').textContent = t('saveEdit');
+    $('cancelEdit').hidden = false;
+    $('pName').focus();
+    $('productForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function removeProduct(id) {
+    const p = getProducts().find(x => String(x.id) === String(id));
+    if (!p) return;
+    if (!confirm(t('cDelProd').replace('{0}', p.name))) return;
+    const list = getProducts().filter(x => String(x.id) !== String(id));
+    if (!saveProducts(list)) return;
+    if (String(editingId) === String(id)) resetForm();
+    renderList();
+    updateStats();
+    toast(t('tProdDeleted'));
+}
+
+/* ---- اللغة: ربط بتعميم على المستند كي يصمد بعد استبدال نموذج الدخول ---- */
+function bindLang() {
+    document.addEventListener('click', e => {
+        const btn = e.target.closest('#langBtn, #langBtnLogin');
+        if (btn) nextLang();
+    });
+}
+
+/* ---- بدء العمل ---- */
+migrateProducts();     /* ترحيل المنتجات القديمة إلى نظام الفئات والمقاسات */
+bindLang();
+applyLang();           /* تطبيق اللغة المختارة (RTL/LTR) فوراً */
+bindLogin();
+bindSettings();
+bindBar();
+bindProducts();
+bindSizeSets();
+bindOrders();
+renderSizeSets();
+renderSizeChecks();
+
+/* إشعار انقطاع الإنترنت: استماع حي لتغيّر حالة الاتصال */
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+window.addEventListener('resize', measureOfflineBar);
+updateOnlineStatus();
+
+/* مزامنة مع تبويب آخر (مثل تحديث الطلبات من المتجر في نافذة أخرى) */
+window.addEventListener('storage', e => {
+    if (e.key === K_ORD) { renderOrders(); updateStats(); }
+    if (e.key === K_BAR) loadBarForm();
+    if (e.key === K_SIZES) { renderSizeSets(); renderSizeChecks(); }
+    if (e.key === K_PROD) { renderList(); updateStats(); }
+});
+
+if (isLoggedIn()) showPanel();
+else showLogin();
+</script>
+    <script>
+        /* ===== قفل تسجيل الدخول: لا تُقبل إلا هذه البيانات بالضبط ===== */
+        (function () {
+            var VALID_EMAIL = 'getfours019@gmail.com';
+            var VALID_PASS = 'Youcef@123';
+
+            var realShowPanel = window.showPanel;
+            var realShowLogin = window.showLogin;
+            var unlocked = false;
+
+            function showLoginScreen() {
+                document.getElementById('loginScreen').hidden = false;
+                document.getElementById('adminPanel').hidden = true;
+            }
+
+            /* منع فتح اللوحة من أي مسار آخر قبل الدخول الناجح */
+            window.showPanel = function () {
+                if (unlocked && typeof realShowPanel === 'function') {
+                    realShowPanel();
+                } else {
+                    showLoginScreen();
+                }
+            };
+
+            /* عند تسجيل الخروج تُلغى صلاحية الدخول فوراً */
+            window.showLogin = function () {
+                unlocked = false;
+                if (typeof realShowLogin === 'function') realShowLogin();
+                else showLoginScreen();
+            };
+
+            /* إزالة أي مستمعات دخول قديمة بالكامل: استبدال النموذج بنسخة نظيفة */
+            var form = document.getElementById('loginForm');
+            var clean = form.cloneNode(true);
+            form.parentNode.replaceChild(clean, form);
+
+            /* إظهار شاشة الدخول دائماً + حذف تلميح البيانات الافتراضية */
+            showLoginScreen();
+            var hint = document.getElementById('loginHint');
+            if (hint) hint.textContent = '';
+
+            clean.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var emailInput = document.getElementById('username');
+                var passInput = document.getElementById('password');
+                var errBox = document.getElementById('loginErr');
+
+                if (emailInput.value === VALID_EMAIL && passInput.value === VALID_PASS) {
+                    /* بيانات صحيحة فقط: فتح اللوحة */
+                    if (errBox) errBox.hidden = true;
+                    passInput.value = '';
+                    try { sessionStorage.setItem('aziya_admin_session', '1'); } catch (err) {}
+                    unlocked = true;
+                    if (typeof realShowPanel === 'function') realShowPanel();
+                    document.getElementById('loginScreen').hidden = true;
+                    document.getElementById('adminPanel').hidden = false;
+                } else {
+                    /* أي بيانات أخرى: رفض كامل مع رسالة خطأ واضحة */
+                    if (errBox) {
+                        errBox.textContent = (typeof t === 'function' ? t('loginErr') : 'البريد الإلكتروني أو كلمة المرور غير صحيحة');
+                        errBox.hidden = false;
+                    }
+                    passInput.value = '';
+                    passInput.focus();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
